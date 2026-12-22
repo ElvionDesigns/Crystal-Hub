@@ -13,6 +13,7 @@ for (const key of required) if (!process.env[key]) throw new Error(`Missing envi
 const app = express();
 const PORT = process.env.PORT || 3000;
 const GUILD_ID = process.env.DASHBOARD_GUILD_ID;
+const BOT_TOKEN = process.env.DISCORD_TOKEN || process.env.DISCORD_BOT_TOKEN;
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname,'storage');
 fs.mkdirSync(UPLOAD_DIR,{recursive:true});
 const upload = multer({storage:multer.diskStorage({destination:(req,file,cb)=>cb(null,UPLOAD_DIR),filename:(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase();cb(null,crypto.randomUUID()+ext);}}),limits:{fileSize:24*1024*1024},fileFilter:(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase();const allowed=['.zip','.png','.jpg','.jpeg','.webp','.gif'];cb(allowed.includes(ext)?null:new Error('Only ZIP files and common image formats are allowed.'),allowed.includes(ext));}});
@@ -159,12 +160,12 @@ app.delete('/api/products/:id',admin,async(req,res)=>{
  await audit(req,'product.archived',product._id,product.name);res.json({ok:true,message:'Product removed from the live catalogue. Past orders are preserved.'});
 });
 app.post('/api/storefront/publish',admin,async(req,res)=>{
- if(!process.env.DISCORD_BOT_TOKEN)return res.status(503).json({error:'Add DISCORD_BOT_TOKEN to the dashboard Railway service to enable publishing.'});
+ if(!BOT_TOKEN)return res.status(503).json({error:'Add DISCORD_BOT_TOKEN to the dashboard Railway service to enable publishing.'});
  const config=await Guild.findOne({guildId:GUILD_ID}).lean();
  if(!config?.storeChannelId)return res.status(400).json({error:'Set a Store channel ID in Settings → Discord setup first.'});
  const products=await Product.find({guildId:GUILD_ID,active:true}).sort({featured:-1,createdAt:-1}).limit(20).lean();
  if(!products.length)return res.status(400).json({error:'There are no active products to publish.'});
- const headers={Authorization:'Bot '+process.env.DISCORD_BOT_TOKEN,'Content-Type':'application/json'};
+ const headers={Authorization:'Bot '+BOT_TOKEN,'Content-Type':'application/json'};
  const color=parseInt(String(config.accentColor||'#5865F2').replace('#',''),16)||0x5865F2;
  const send=async payload=>{const response=await fetch(API+'/channels/'+config.storeChannelId+'/messages',{method:'POST',headers,body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||'Discord could not publish to the store channel.');return data;};
  try{
