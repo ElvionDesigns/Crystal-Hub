@@ -67,8 +67,8 @@ app.get('/api/me',auth,(req,res)=>res.json({user:req.session.user,guild:req.sess
 
 app.get('/api/overview',admin,async(req,res)=>{
  const guildId=GUILD_ID;const start=rangeStart(String(req.query.range||30));
- const [activeProducts,totalProducts,totalOrders,allRevenue,periodRevenue,completedCount,customers,recent,daily,top,statuses]=await Promise.all([
- Product.countDocuments({guildId,active:true}),Product.countDocuments({guildId}),Purchase.countDocuments({guildId}),
+ const [activeProducts,totalProducts,featuredProducts,totalOrders,allRevenue,periodRevenue,completedCount,customers,recent,daily,top,statuses]=await Promise.all([
+ Product.countDocuments({guildId,active:true}),Product.countDocuments({guildId}),Product.countDocuments({guildId,active:true,featured:true}),Purchase.countDocuments({guildId}),
  Purchase.aggregate([{$match:{guildId,status:'completed'}},{$group:{_id:null,total:{$sum:'$priceRobux'}}}]),
  Purchase.aggregate([{$match:{guildId,status:'completed',createdAt:{$gte:start}}},{$group:{_id:null,total:{$sum:'$priceRobux'},count:{$sum:1},avg:{$avg:'$priceRobux'}}}]),
  Purchase.countDocuments({guildId,status:'completed'}),Purchase.distinct('discordUserId',{guildId,status:'completed'}),
@@ -80,7 +80,7 @@ app.get('/api/overview',admin,async(req,res)=>{
  const names=await Product.find({guildId,_id:{$in:recent.map(o=>o.productId).filter(Boolean)}}).select('_id name').lean();
  const nameMap=new Map(names.map(p=>[String(p._id),p.name]));
  const period=periodRevenue[0]||{total:0,count:0,avg:0};
- res.json({range:Number(req.query.range)||30,stats:{activeProducts,totalProducts,totalOrders,revenue:allRevenue[0]?.total||0,
+ res.json({range:Number(req.query.range)||30,stats:{activeProducts,totalProducts,featuredProducts,totalOrders,revenue:allRevenue[0]?.total||0,
  periodRevenue:period.total||0,periodOrders:period.count||0,averageOrder:Math.round(period.avg||0),completed:completedCount,customers:customers.length},
  recent:recent.map(o=>({id:String(o._id),customer:o.discordUserId,product:nameMap.get(String(o.productId))||'Removed product',amount:o.priceRobux||0,status:o.status,date:o.createdAt})),
  daily,top:top.map(t=>({name:t.product[0]?.name||'Removed product',sales:t.sales,revenue:t.revenue})),
