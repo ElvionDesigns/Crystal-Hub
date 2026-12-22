@@ -1,0 +1,16 @@
+{
+  "name": "crystal-hub-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Crystal Hub analytics and management dashboard",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "check": "node --check server.js" },
+  "engines": { "node": ">=20.11.0" },
+  "dependencies": {
+    "connect-mongo": "^5.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mongoose": "^8.12.1"
+  }
+}
