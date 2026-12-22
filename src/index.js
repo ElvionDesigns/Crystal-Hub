@@ -71,6 +71,7 @@ client.on('interactionCreate', async interaction => {
       if (type !== 'text' && !file) throw new Error('ZIP and picture products require a file attachment.');
       if (type === 'zip' && !file.name.toLowerCase().endsWith('.zip')) throw new Error('ZIP products must use a .zip file.');
       if (type === 'image' && !file.contentType?.startsWith('image/')) throw new Error('Picture products must be an image.');
+      const forumChannel = interaction.options.getChannel('forum_channel');
       const product = await Product.create({
         guildId: interaction.guildId, name: interaction.options.getString('name'),
         description: interaction.options.getString('description'), type, gamepassId,
