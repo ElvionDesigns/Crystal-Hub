@@ -15,6 +15,8 @@ const commands = [
     .addIntegerOption(o => o.setName('price').setDescription('Price in Robux; must match the Gamepass').setRequired(true).setMinValue(1))
     .addAttachmentOption(o => o.setName('file').setDescription('ZIP or image file for delivery').setRequired(false))
     .addStringOption(o => o.setName('text').setDescription('Text to deliver (for text products)').setRequired(false))
+    .addStringOption(o => o.setName('link_url').setDescription('Optional HTTPS link for an extra button').setRequired(false))
+    .addStringOption(o => o.setName('link_label').setDescription('Text on the extra link button').setRequired(false))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName('products').setDescription('Browse available products'),
   new SlashCommandBuilder().setName('purchase').setDescription('Start a product purchase')
