@@ -1,7 +1,7 @@
 require('dotenv').config();
 const {
   Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder,
-  ButtonStyle, PermissionFlagsBits, MessageFlags
+  ButtonStyle, PermissionFlagsBits, MessageFlags, ChannelType
 } = require('discord.js');
 const mongoose = require('mongoose');
 const { Guild, Product, Purchase } = require('./models');
@@ -93,6 +93,7 @@ client.on('interactionCreate', async interaction => {
       const store = interaction.options.getChannel('store_channel');
       const role = interaction.options.getRole('verified_role');
       const logs = interaction.options.getChannel('log_channel');
+      if (store.type !== ChannelType.GuildForum) throw new Error('The store channel must be a Discord forum channel.');
       await Guild.findOneAndUpdate({ guildId: interaction.guildId }, {
         guildId: interaction.guildId, ownerId: interaction.guild.ownerId,
         storeChannelId: store.id, logChannelId: logs?.id || '', verifiedRoleId: role.id
@@ -134,15 +135,15 @@ client.on('interactionCreate', async interaction => {
         linkLabel: interaction.options.getString('link_label') || 'More Info',
         stock: interaction.options.getInteger('stock') ?? -1, createdBy: interaction.user.id
       });
-      const forum = interaction.options.getChannel('forum_channel');
-      let forumUrl = '';
-      if (forum) {
-        const thread = await forum.threads.create({
-          name: product.name.slice(0, 100),
-          message: { embeds: [productEmbed(product, config)], components: [productButtons(product)] }
-        });
-        forumUrl = thread.url;
+      const forum = await client.channels.fetch(config.storeChannelId).catch(() => null);
+      if (!forum || forum.type !== ChannelType.GuildForum) {
+        throw new Error('Your configured store channel is not a forum. Run /setup again and select a forum channel.');
       }
+      const thread = await forum.threads.create({
+        name: product.name.slice(0, 100),
+        message: { embeds: [productEmbed(product, config)], components: [productButtons(product)] }
+      });
+      const forumUrl = thread.url;
       await logEvent(config, new EmbedBuilder().setTitle('Product created').setDescription(`${product.name} (${product.id})`).setColor(color(config)));
       return interaction.reply({ content: `Created **${product.name}**\nProduct ID: \`${product.id}\`\nGamepass: ${gamepassId} · ${price} Robux${forumUrl ? `\nForum post: ${forumUrl}` : ''}`, ...ephemeral });
     }
@@ -184,14 +185,19 @@ client.on('interactionCreate', async interaction => {
     if (commandName === 'storefront-publish') {
       if (!isAdmin(interaction)) throw new Error('You need Manage Server permission.');
       await interaction.deferReply(ephemeral);
-      const channel = await client.channels.fetch(config.storeChannelId).catch(() => null);
-      if (!channel?.isTextBased()) throw new Error('The configured storefront channel is unavailable.');
+      const forum = await client.channels.fetch(config.storeChannelId).catch(() => null);
+      if (!forum || forum.type !== ChannelType.GuildForum) throw new Error('The configured storefront forum is unavailable. Run /setup again and select a forum channel.');
       const products = await Product.find({ guildId: interaction.guildId, active: true }).sort({ featured: -1, createdAt: -1 }).limit(20);
       if (!products.length) throw new Error('Create at least one active product first.');
-      const header = new EmbedBuilder().setTitle(config.storeTitle).setDescription(config.storeDescription).setColor(color(config));
-      await channel.send({ embeds: [header] });
-      for (const product of products) await channel.send({ embeds: [productEmbed(product, config)], components: [productButtons(product)] });
-      return interaction.editReply({ content: `Published ${products.length} products to <#${channel.id}>.` });
+      let published = 0;
+      for (const product of products) {
+        await forum.threads.create({
+          name: product.name.slice(0, 100),
+          message: { embeds: [productEmbed(product, config)], components: [productButtons(product)] }
+        });
+        published++;
+      }
+      return interaction.editReply({ content: `Published ${published} product posts in <#${forum.id}>.` });
     }
 
     if (commandName === 'purchase') {

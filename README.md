@@ -8,8 +8,8 @@ Crystal Hub is a Discord-only digital marketplace for Roblox Gamepass products. 
 - Product categories, descriptions and stock limits.
 - Roblox Gamepass ID and exact live price validation when creating products.
 - Optional HTTPS information button.
-- Publish products to a Discord forum thread.
-- Publish a catalogue and product cards to a configured text channel.
+- Publish each product as its own post in the configured Discord forum.
+- Publish active products as individual posts in the configured store forum.
 - Browse products or filter by category.
 
 ### Orders and delivery
@@ -52,12 +52,12 @@ Crystal Hub is a Discord-only digital marketplace for Roblox Gamepass products. 
 ## Commands
 | Command | Purpose |
 |---|---|
-| /setup | Configure store channel, Dock verified role and logs |
+| /setup | Configure store forum, Dock verified role and logs |
 | /product-create | Create a ZIP, image or text product |
 | /product-toggle | Enable or hide a product |
 | /product-delete | Soft-delete a listing without deleting order history |
 | /products | Browse products; optional category filter |
-| /storefront-publish | Publish the current catalogue |
+| /storefront-publish | Publish active products as forum posts |
 | /purchase | Start a pending order and show the Gamepass link |
 | /claim | Check ownership and deliver a recent pending order |
 | /my-purchases | View completed purchases |

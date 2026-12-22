@@ -2,7 +2,7 @@ const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('disco
 const admin = PermissionFlagsBits.ManageGuild;
 const commands = [
   new SlashCommandBuilder().setName('setup').setDescription('Configure Crystal Hub')
-    .addChannelOption(o => o.setName('store_channel').setDescription('Storefront channel').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(true))
+    .addChannelOption(o => o.setName('store_channel').setDescription('Storefront forum channel').addChannelTypes(ChannelType.GuildForum).setRequired(true))
     .addRoleOption(o => o.setName('verified_role').setDescription('Role assigned by Dock after Roblox verification').setRequired(true))
     .addChannelOption(o => o.setName('log_channel').setDescription('Transaction log channel').setRequired(false))
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
@@ -18,7 +18,6 @@ const commands = [
     .addIntegerOption(o => o.setName('stock').setDescription('Stock quantity; omit for unlimited').setMinValue(0).setRequired(false))
     .addStringOption(o => o.setName('link_url').setDescription('Optional HTTPS information link').setRequired(false))
     .addStringOption(o => o.setName('link_label').setDescription('Extra link button label').setMaxLength(80).setRequired(false))
-    .addChannelOption(o => o.setName('forum_channel').setDescription('Optional forum to publish to').addChannelTypes(ChannelType.GuildForum).setRequired(false))
     .setDefaultMemberPermissions(admin),
   new SlashCommandBuilder().setName('product-toggle').setDescription('Enable or disable a product')
     .addStringOption(o => o.setName('product_id').setDescription('Product ID').setRequired(true))
