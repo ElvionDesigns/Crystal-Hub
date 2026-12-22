@@ -5,12 +5,17 @@ const MongoStore = require('connect-mongo');
 const mongoose = require('mongoose');
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs');
+const multer = require('multer');
 
 const required = ['MONGODB_URI','DISCORD_CLIENT_ID','DISCORD_CLIENT_SECRET','DISCORD_REDIRECT_URI','DASHBOARD_GUILD_ID','SESSION_SECRET'];
 for (const key of required) if (!process.env[key]) throw new Error(`Missing environment variable: ${key}`);
 const app = express();
 const PORT = process.env.PORT || 3000;
 const GUILD_ID = process.env.DASHBOARD_GUILD_ID;
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname,'storage');
+fs.mkdirSync(UPLOAD_DIR,{recursive:true});
+const upload = multer({storage:multer.diskStorage({destination:(req,file,cb)=>cb(null,UPLOAD_DIR),filename:(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase();cb(null,crypto.randomUUID()+ext);}}),limits:{fileSize:24*1024*1024},fileFilter:(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase();const allowed=['.zip','.png','.jpg','.jpeg','.webp','.gif'];cb(allowed.includes(ext)?null:new Error('Only ZIP files and common image formats are allowed.'),allowed.includes(ext));}});
 const API = 'https://discord.com/api/v10';
 const bit = (value, flag) => (BigInt(value || '0') & BigInt(flag)) === BigInt(flag);
 const hasAccess = permissions => bit(permissions,'32') || bit(permissions,'8');
@@ -97,6 +102,7 @@ app.get('/api/analytics',admin,async(req,res)=>{
  res.json({daily,products:products.map(x=>({name:x.product[0]?.name||'Removed product',sales:x.sales,revenue:x.revenue})),
  customers:customerStats[0]||{repeatBuyers:0,buyers:0,spend:0},statuses:ordersByDay.reduce((a,x)=>(a[x._id]=x.count,a),{})});
 });
+app.post('/api/uploads',admin,(req,res)=>upload.single('file')(req,res,error=>{if(error)return res.status(400).json({error:error.message||'Upload failed.'});if(!req.file)return res.status(400).json({error:'Choose a file to upload.'});const base=process.env.PUBLIC_BASE_URL||req.protocol+'://'+req.get('host');res.status(201).json({url:base+'/uploads/'+req.file.filename,name:req.file.originalname,size:req.file.size});}));
 app.get('/api/products',admin,async(req,res)=>{const rows=await Product.find({guildId:GUILD_ID}).sort({createdAt:-1}).lean();res.json(rows.map(cleanProduct));});
 app.post('/api/products',admin,async(req,res)=>{
  const b=req.body||{};const name=String(b.name||'').trim(),description=String(b.description||'').trim();
@@ -111,7 +117,7 @@ app.post('/api/products',admin,async(req,res)=>{
  if(!validHttps(b.imageUrl)||!validHttps(b.linkUrl))return res.status(400).json({error:'Image and extra links must use HTTPS.'});
  const product=await Product.create({guildId:GUILD_ID,name,description,category:String(b.category||'General').slice(0,60),type,gamepassId,priceRobux,
  deliveryText:String(b.deliveryText||'').slice(0,4000),attachmentUrl:String(b.attachmentUrl||''),attachmentName:String(b.attachmentName||''),
- imageUrl:String(b.imageUrl||''),linkUrl:String(b.linkUrl||''),linkLabel:String(b.linkLabel||'More Info').slice(0,80),
+ imageUrl:String(b.imageUrl||(type==='image'?b.attachmentUrl:'')),linkUrl:String(b.linkUrl||''),linkLabel:String(b.linkLabel||'More Info').slice(0,80),
  stock:Number.isInteger(Number(b.stock))&&Number(b.stock)>=0?Number(b.stock):-1,active:b.active!==false,featured:!!b.featured,createdBy:req.session.user.id});
  await audit(req,'product.created',product.id,product.name);res.status(201).json(cleanProduct(product.toObject()));
 });
@@ -166,6 +172,7 @@ app.patch('/api/settings',admin,async(req,res)=>{
  await Guild.findOneAndUpdate({guildId:GUILD_ID},{$set:update,$setOnInsert:{guildId:GUILD_ID}},{upsert:true,new:true});
  await audit(req,'settings.updated',GUILD_ID,Object.keys(update).join(', '));res.json({ok:true});});
 
+app.use('/uploads',express.static(UPLOAD_DIR,{dotfiles:'deny',index:false,maxAge:'1d'}));
 app.use(express.static(path.join(__dirname,'public')));
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 mongoose.connect(process.env.MONGODB_URI).then(()=>app.listen(PORT,'0.0.0.0',()=>console.log(`Crystal Hub Dashboard listening on ${PORT}`)))
