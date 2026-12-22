@@ -60,21 +60,8 @@ const purchaseSchema = new mongoose.Schema({
 purchaseSchema.index({ guildId: 1, discordUserId: 1, createdAt: -1 });
 purchaseSchema.index({ guildId: 1, productId: 1, status: 1 });
 
-const discountSchema = new mongoose.Schema({
-  guildId: { type: String, required: true, index: true },
-  code: { type: String, required: true, uppercase: true, trim: true },
-  percent: { type: Number, required: true, min: 1, max: 90 },
-  maxUses: { type: Number, default: 0 },
-  uses: { type: Number, default: 0 },
-  expiresAt: Date,
-  active: { type: Boolean, default: true },
-  createdBy: String
-}, { timestamps: true });
-discountSchema.index({ guildId: 1, code: 1 }, { unique: true });
-
 module.exports = {
   Guild: mongoose.model('Guild', guildSchema),
   Product: mongoose.model('Product', productSchema),
-  Purchase: mongoose.model('Purchase', purchaseSchema),
-  Discount: mongoose.model('Discount', discountSchema)
+  Purchase: mongoose.model('Purchase', purchaseSchema)
 };
