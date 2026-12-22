@@ -59,6 +59,14 @@ client.on('interactionCreate', async interaction => {
       if (pass.price !== price) throw new Error(`The Gamepass currently costs ${pass.price} Robux. Enter that exact price.`);
       const file = interaction.options.getAttachment('file');
       const text = interaction.options.getString('text') || '';
+      const linkUrl = interaction.options.getString('link_url') || '';
+      const linkLabel = interaction.options.getString('link_label') || 'More Info';
+      if (linkUrl) {
+        let parsed;
+        try { parsed = new URL(linkUrl); } catch { throw new Error('The extra link must be a valid URL.'); }
+        if (parsed.protocol !== 'https:') throw new Error('The extra link must start with https://');
+      }
+      if (linkLabel.length > 80) throw new Error('The link button label must be 80 characters or fewer.');
       if (type === 'text' && !text) throw new Error('Text products require the text option.');
       if (type !== 'text' && !file) throw new Error('ZIP and picture products require a file attachment.');
       if (type === 'zip' && !file.name.toLowerCase().endsWith('.zip')) throw new Error('ZIP products must use a .zip file.');
@@ -66,7 +74,7 @@ client.on('interactionCreate', async interaction => {
       const product = await Product.create({
         guildId: interaction.guildId, name: interaction.options.getString('name'),
         description: interaction.options.getString('description'), type, gamepassId,
-        priceRobux: price, deliveryText: text, attachmentUrl: file?.url || '', createdBy: interaction.user.id
+        priceRobux: price, deliveryText: text, attachmentUrl: file?.url || '', linkUrl, linkLabel, createdBy: interaction.user.id
       });
       return interaction.reply({ content: `Product created: **${product.name}**\nProduct ID: \`${product.id}\`\nGamepass: ${gamepassId} · ${price} Robux`, ...ephemeral });
     }
@@ -88,9 +96,15 @@ client.on('interactionCreate', async interaction => {
       }
       const pass = await getGamepass(product.gamepassId);
       const link = `https://www.roblox.com/game-pass/${product.gamepassId}`;
-      const embed = new EmbedBuilder().setTitle(`Purchase ${product.name}`).setDescription(`Price: **${pass.price} Robux**\n[Open Gamepass] (${link})\nAfter purchasing, use /claim with this product ID and your Roblox username.`).setColor(config.accentColor);
+      const embed = new EmbedBuilder().setTitle(`Purchase ${product.name}`).setDescription(`Price: **${pass.price} Robux**\nAfter purchasing, use /claim with this product ID and your Roblox username.`).setColor(config.accentColor);
+      const buttons = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setLabel('Buy').setStyle(ButtonStyle.Link).setURL(link)
+      );
+      if (product.linkUrl) buttons.addComponents(
+        new ButtonBuilder().setLabel(product.linkLabel || 'More Info').setStyle(ButtonStyle.Link).setURL(product.linkUrl)
+      );
       await Purchase.create({ guildId: interaction.guildId, discordUserId: interaction.user.id, robloxUserId: 'pending', productId: product.id, gamepassId: product.gamepassId, priceRobux: pass.price, status: 'pending' });
-      return interaction.reply({ embeds: [embed], ...ephemeral });
+      return interaction.reply({ embeds: [embed], components: [buttons], ...ephemeral });
     }
 
     if (commandName === 'claim') {
