@@ -109,7 +109,7 @@ app.post('/api/products',admin,async(req,res)=>{
  const type=String(b.type||'');const gamepassId=String(b.gamepassId||'').trim();const priceRobux=Number(b.priceRobux);
  if(!name||name.length>100)return res.status(400).json({error:'Product name is required (maximum 100 characters).'});
  if(!['zip','image','text'].includes(type))return res.status(400).json({error:'Choose ZIP, image or text delivery.'});
- if(!/^\\d{1,24}$/.test(gamepassId))return res.status(400).json({error:'Enter a valid numeric Roblox Gamepass ID.'});
+ if(!/^\d{1,24}$/.test(gamepassId))return res.status(400).json({error:'Enter a valid numeric Roblox Gamepass ID.'});
  if(!Number.isInteger(priceRobux)||priceRobux<1)return res.status(400).json({error:'Robux price must be a whole number above zero.'});
  if(type==='text'&&!String(b.deliveryText||'').trim())return res.status(400).json({error:'Text delivery needs delivery content.'});
  if(type!=='text'&&!validHttps(b.attachmentUrl))return res.status(400).json({error:'File URL must use HTTPS.'});
@@ -126,7 +126,7 @@ app.patch('/api/products/:id',admin,async(req,res)=>{
  const update={};for(const key of allowed)if(req.body[key]!==undefined)update[key]=req.body[key];
  if(update.name!==undefined&&(!String(update.name).trim()||String(update.name).length>100))return res.status(400).json({error:'Product name must be 1–100 characters.'});
  if(update.type!==undefined&&!['zip','image','text'].includes(update.type))return res.status(400).json({error:'Invalid delivery type.'});
- if(update.gamepassId!==undefined&&!/^\\d{1,24}$/.test(String(update.gamepassId)))return res.status(400).json({error:'Gamepass ID must be numeric.'});
+ if(update.gamepassId!==undefined&&!/^\d{1,24}$/.test(String(update.gamepassId)))return res.status(400).json({error:'Gamepass ID must be numeric.'});
  if(update.priceRobux!==undefined&&(!Number.isInteger(Number(update.priceRobux))||Number(update.priceRobux)<1))return res.status(400).json({error:'Price must be a whole number above zero.'});
  if(update.attachmentUrl!==undefined&&!validHttps(update.attachmentUrl))return res.status(400).json({error:'File URL must use HTTPS.'});
  if(update.imageUrl!==undefined&&!validHttps(update.imageUrl))return res.status(400).json({error:'Image URL must use HTTPS.'});
