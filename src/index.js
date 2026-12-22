@@ -77,7 +77,25 @@ client.on('interactionCreate', async interaction => {
         description: interaction.options.getString('description'), type, gamepassId,
         priceRobux: price, deliveryText: text, attachmentUrl: file?.url || '', linkUrl, linkLabel, createdBy: interaction.user.id
       });
-      return interaction.reply({ content: `Product created: **${product.name}**\nProduct ID: \`${product.id}\`\nGamepass: ${gamepassId} · ${price} Robux`, ...ephemeral });
+      let forumPostUrl = '';
+      if (forumChannel) {
+        const postEmbed = new EmbedBuilder()
+          .setTitle(product.name)
+          .setDescription(`${product.description || 'Digital product'}\n\n**Price:** ${price} Robux\n**Delivery:** After purchasing, run /claim with product ID \`${product.id}\` to receive your item.`)
+          .setColor(config.accentColor);
+        const postButtons = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setLabel('Buy').setStyle(ButtonStyle.Link).setURL(`https://www.roblox.com/game-pass/${gamepassId}`)
+        );
+        if (product.linkUrl) postButtons.addComponents(
+          new ButtonBuilder().setLabel(product.linkLabel || 'More Info').setStyle(ButtonStyle.Link).setURL(product.linkUrl)
+        );
+        const thread = await forumChannel.threads.create({
+          name: product.name.slice(0, 100),
+          message: { embeds: [postEmbed], components: [postButtons] }
+        });
+        forumPostUrl = thread.url;
+      }
+      return interaction.reply({ content: `Product created: **${product.name}**\nProduct ID: \`${product.id}\`\nGamepass: ${gamepassId} · ${price} Robux${forumPostUrl ? `\nPosted to forum: ${forumPostUrl}` : ''}`, ...ephemeral });
     }
 
     if (commandName === 'products') {
