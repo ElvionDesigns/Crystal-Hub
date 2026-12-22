@@ -21,6 +21,8 @@ const productSchema = new mongoose.Schema({
   priceRobux: { type: Number, required: true, min: 1 },
   deliveryText: { type: String, default: '' },
   attachmentUrl: { type: String, default: '' },
+  linkUrl: { type: String, default: '' },
+  linkLabel: { type: String, default: 'More Info', maxlength: 80 },
   active: { type: Boolean, default: true },
   createdBy: String
 }, { timestamps: true });
