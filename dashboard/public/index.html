@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18"><title>Crystal Hub — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="login" class="login-screen hidden"><div class="login-card"><div class="brand-mark">✧</div><div class="eyebrow">CRYSTAL DESIGNS</div><h1>Crystal Hub</h1><p>Your marketplace command centre.</p><a class="primary-btn login-btn" href="/auth/login"><span>Continue with Discord</span><span>↗</span></a><small>Secure sign-in · Server administrators only</small></div></div>
+<div id="app" class="shell hidden">
+<aside class="sidebar">
+ <a class="brand" href="#"><span class="brand-mark">✧</span><span><b>CRYSTAL</b><small>HUB DASHBOARD</small></span></a>
+ <div class="side-label">WORKSPACE</div>
+ <nav><button class="nav-item active" data-page="overview"><span>◫</span> Overview</button><button class="nav-item" data-page="products"><span>▦</span> Products</button><button class="nav-item" data-page="orders"><span>↗</span> Orders</button><button class="nav-item" data-page="settings"><span>⚙</span> Settings</button></nav>
+ <div class="sidebar-bottom"><div class="server-chip"><span class="live-dot"></span><span id="server-name">Connected server</span></div><div class="profile"><div class="avatar" id="avatar">C</div><div class="profile-text"><b id="username">Administrator</b><small>Server manager</small></div><button id="logout" title="Sign out">↪</button></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><div class="crumb">CRYSTAL HUB <span>/</span> <b id="crumb">Overview</b></div><h1 id="page-title">Overview</h1></div><div class="top-actions"><span class="status-pill"><i></i> System connected</span><button class="icon-btn" id="refresh" title="Refresh">↻</button></div></header>
+<section id="page-overview" class="page">
+ <div class="welcome-row"><div><h2>Your store, at a glance.</h2><p>Here's what's happening with your marketplace.</p></div><span class="date-label" id="today"></span></div>
+ <div class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span>Total revenue</span><span class="stat-icon blue">◈</span></div><strong id="revenue">—</strong><small>Robux from completed orders</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Completed orders</span><span class="stat-icon violet">▤</span></div><strong id="completed">—</strong><small id="orders-sub">All-time completed</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Active products</span><span class="stat-icon cyan">▦</span></div><strong id="products-count">—</strong><small>Currently listed in your store</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Customers</span><span class="stat-icon green">♙</span></div><strong id="customers">—</strong><small>Unique verified buyers</small></article>
+ </div>
+ <div class="content-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h3>Revenue activity</h3><p>Completed order revenue · Last 7 days</p></div><span class="tag">7 DAYS</span></div><div id="chart" class="chart"><div class="chart-empty">Loading analytics…</div></div></article>
+ <article class="panel"><div class="panel-heading"><div><h3>Top products</h3><p>By completed sales</p></div></div><div id="top-products" class="top-list"><div class="chart-empty">Loading…</div></div></article></div>
+ <article class="panel table-panel"><div class="panel-heading"><div><h3>Recent orders</h3><p>Your latest marketplace activity</p></div><button class="text-btn" data-go="orders">View all orders ↗</button></div><div class="table-wrap"><table><thead><tr><th>ORDER / CUSTOMER</th><th>PRODUCT</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody id="recent-orders"><tr><td colspan="5" class="empty">Loading orders…</td></tr></tbody></table></div></article>
+</section>
+<section id="page-products" class="page hidden"><div class="section-intro"><div><h2>Product catalogue</h2><p>Manage availability and featured listings. Create products using <code>/product-create</code> in Discord.</p></div><button class="outline-btn" id="reload-products">↻ Refresh products</button></div><article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>TYPE</th><th>PRICE</th><th>SALES</th><th>STOCK</th><th>FEATURED</th><th>STATUS</th></tr></thead><tbody id="products-table"><tr><td colspan="7" class="empty">Loading products…</td></tr></tbody></table></div></article></section>
+<section id="page-orders" class="page hidden"><div class="section-intro"><div><h2>Order management</h2><p>Review customer purchases and delivery status.</p></div><select id="order-filter" class="filter-select"><option value="">All statuses</option><option>completed</option><option>pending</option><option>verifying</option><option>failed</option></select></div><article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>PRODUCT</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody id="orders-table"><tr><td colspan="6" class="empty">Loading orders…</td></tr></tbody></table></div><div class="pagination"><span id="order-count">—</span><div><button class="outline-btn" id="prev-page">← Previous</button><button class="outline-btn" id="next-page">Next →</button></div></div></article></section>
+<section id="page-settings" class="page hidden"><div class="section-intro"><div><h2>Store settings</h2><p>Update the storefront presentation and store availability.</p></div></div><article class="panel settings-panel"><form id="settings-form"><label>Store title<input name="storeTitle" maxlength="100" placeholder="Crystal Hub Store"></label><label>Store description<textarea name="storeDescription" rows="3" maxlength="500" placeholder="Browse our digital products."></textarea></label><div class="form-row"><label>Currency label<input name="currencyLabel" maxlength="20" placeholder="Robux"></label><label>Accent colour<input name="accentColor" type="color" value="#438fe9"></label></div><label>Support URL<input name="supportUrl" type="url" placeholder="https://…"></label><div class="maintenance-row"><div><b>Maintenance mode</b><p>Temporarily pause customer purchases through the bot.</p></div><label class="switch"><input type="checkbox" name="maintenanceMode"><span></span></label></div><div class="form-footer"><span id="save-message"></span><button class="primary-btn" type="submit">Save changes <span>→</span></button></div></form></article></section>
+<footer>CRYSTAL DESIGNS <span>·</span> CRYSTAL HUB DASHBOARD</footer>
+</main></div><div id="toast" class="toast"></div><script src="/app.js"></script>
+</body></html>
