@@ -32,15 +32,14 @@ const commands = [
   new SlashCommandBuilder().setName('storefront-publish').setDescription('Publish the product catalogue to the configured store channel')
     .setDefaultMemberPermissions(admin),
   new SlashCommandBuilder().setName('purchase').setDescription('Start a product purchase')
-    .addStringOption(o => o.setName('product_id').setDescription('Product ID').setRequired(true))
-,
+    .addStringOption(o => o.setName('product_id').setDescription('Product ID').setRequired(true)),
   new SlashCommandBuilder().setName('claim').setDescription('Verify Gamepass ownership and receive your order')
     .addStringOption(o => o.setName('product_id').setDescription('Product ID from /purchase').setRequired(true))
     .addStringOption(o => o.setName('roblox_username').setDescription('Roblox username that owns the Gamepass').setRequired(true)),
   new SlashCommandBuilder().setName('my-purchases').setDescription('View your completed purchases'),
   new SlashCommandBuilder().setName('stats').setDescription('View marketplace sales analytics')
     .setDefaultMemberPermissions(admin),
-  new SlashCommandBuilder().setName('order-search').setDescription('Find a customer's orders')
+  new SlashCommandBuilder().setName('order-search').setDescription('Find orders for a customer')
     .addUserOption(o => o.setName('customer').setDescription('Customer to look up').setRequired(true))
     .setDefaultMemberPermissions(admin),
   new SlashCommandBuilder().setName('redeliver').setDescription('Re-send a completed order to its customer')
