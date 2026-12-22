@@ -3,8 +3,8 @@ const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const commands = [
   new SlashCommandBuilder().setName('setup').setDescription('Configure Crystal Hub')
     .addChannelOption(o => o.setName('store_channel').setDescription('Channel for the storefront').setRequired(true))
-    .addChannelOption(o => o.setName('log_channel').setDescription('Optional transaction log channel').setRequired(false))
     .addRoleOption(o => o.setName('verified_role').setDescription('Role assigned by Dock after Roblox verification').setRequired(true))
+    .addChannelOption(o => o.setName('log_channel').setDescription('Optional transaction log channel').setRequired(false))
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   new SlashCommandBuilder().setName('product-create').setDescription('Create a digital product')
     .addStringOption(o => o.setName('name').setDescription('Product name').setRequired(true))
