@@ -1,43 +1,88 @@
-# Crystal Hub
+# Crystal Hub Ultimate (v2.0)
 
-A Discord-only digital marketplace bot for ZIP files, images and text products. Products are paid for with Roblox Gamepasses and delivered through Discord DMs after ownership verification.
+Crystal Hub is a Discord-only digital marketplace for Roblox Gamepass products. It manages listings, creates pending orders, checks Roblox Gamepass ownership, delivers digital files/text by DM, and records sales in MongoDB.
+
+## Included in this upgrade
+### Storefront
+- Create ZIP, image and text products.
+- Product categories, descriptions and stock limits.
+- Roblox Gamepass ID and exact live price validation when creating products.
+- Optional HTTPS information button.
+- Publish products to a Discord forum thread.
+- Publish a catalogue and product cards to a configured text channel.
+- Browse products or filter by category.
+
+### Orders and delivery
+- Purchase instructions with a direct Roblox Gamepass button.
+- Dock verified-role gate before starting or claiming an order.
+- Pending order records; claims must match a recent order created by /purchase.
+- Roblox username lookup and Gamepass ownership check.
+- Pending-to-verifying order lock to prevent simultaneous claims.
+- Completed order history and duplicate-delivery prevention.
+- Automatic ZIP/image/text DM delivery.
+- Staff-only re-delivery for completed orders.
+- Failure reasons and claim attempt tracking.
+
+### Staff tools and analytics
+- Product enable/disable and safe soft-delete.
+- Customer order lookup.
+- Completed order and revenue analytics.
+- Top-selling product report.
+- Configurable storefront, verification role and log channel.
+- Transaction and product creation logs.
 
 ## Requirements
-- Node.js 20.11+
-- Discord application/bot with Server Members Intent enabled
-- MongoDB connection string
+- Node.js 20.11 or newer
+- Discord bot with Guilds and GuildMembers intents
+- MongoDB database
 - Roblox Gamepass IDs
-- Dock configured to assign a verification role after a member links/verifies their Roblox account
+- Dock configured to assign a verification role after a member links/verifies a Roblox account
 
-## Setup
+## Installation
 1. Create a Discord application and bot in the Discord Developer Portal.
-2. Invite it with `bot` and `applications.commands` scopes. Grant View Channels, Send Messages, Embed Links, Attach Files and Read Message History.
-3. Copy `.env.example` to `.env` and fill in the values.
-4. In Dock, configure the role that is assigned after successful Roblox verification. Put that role ID in `DOCK_VERIFIED_ROLE_ID` only if you use the same role for all servers; otherwise select the role separately with `/setup`.
-5. Run `npm install`.
-6. Run `npm run deploy` to register slash commands.
-7. Run `npm start`.
+2. Invite it with the bot and applications.commands scopes.
+3. Grant View Channels, Send Messages, Embed Links, Attach Files and Read Message History permissions.
+4. Enable the Server Members intent in the Discord Developer Portal.
+5. Copy .env.example to .env and fill in the required secrets.
+6. Run npm install.
+7. Run npm run check to check JavaScript syntax.
+8. Run npm run deploy to register slash commands.
+9. Run npm start.
 
 ## Commands
-- `/setup store_channel log_channel verified_role`
-- `/product-create name type description gamepass_id price file text`
-- `/products`
-- `/purchase product_id`
-- `/claim product_id roblox_username`
-- `/my-purchases`
+| Command | Purpose |
+|---|---|
+| /setup | Configure store channel, Dock verified role and logs |
+| /product-create | Create a ZIP, image or text product |
+| /product-toggle | Enable or hide a product |
+| /product-delete | Soft-delete a listing without deleting order history |
+| /products | Browse products; optional category filter |
+| /storefront-publish | Publish the current catalogue |
+| /purchase | Start a pending order and show the Gamepass link |
+| /claim | Check ownership and deliver a recent pending order |
+| /my-purchases | View completed purchases |
+| /stats | View sales and revenue analytics |
+| /order-search | Look up a customer's orders |
+| /redeliver | Re-send a completed order to its customer |
 
-## Dock verification note
-This version uses the verified Discord role assigned by Dock as the gate for marketplace actions. The claim command also asks for a Roblox username and checks Gamepass ownership against Roblox. For a stronger account-binding guarantee, add Dock's supported API/webhook integration to map the verified Discord member to their exact Roblox user ID. Do not treat a user-entered Roblox username alone as proof of account linkage. Dock API endpoints and authentication are intentionally not guessed; configure that adapter from Dock's current developer documentation.
+## Important Roblox and Dock limitations
+**A verified Discord role is not, by itself, proof that the Roblox username entered into /claim belongs to that Discord member.** This version checks that the member has the Dock-assigned role and then checks Gamepass ownership for the username they enter. It does not yet call a Dock account-link API because the exact Dock API contract and credentials must be supplied from Dock's current developer documentation. Do not advertise this as cryptographic account binding.
 
-## Roblox payment note
-Roblox Gamepasses are the payment instrument. The bot checks the pass listing and price when a product is created, then checks whether the claiming Roblox account owns the pass. Roblox ownership can take time to update. A successful ownership check is not a payment webhook and cannot independently prove which Discord user initiated the purchase. Use a unique Gamepass per product and ensure the pass is owned by the store's Roblox experience/group as required by Roblox.
+Roblox Gamepass ownership checks confirm that the entered Roblox account owns the pass. They do not provide a payment webhook identifying the Discord buyer. For stronger buyer attribution, connect a supported Dock account-link lookup and/or a trusted Roblox purchase receipt integration before using this for high-value sales.
 
-## Security and operational notes
-- Keep bot tokens, MongoDB credentials and Dock secrets in environment variables.
-- Never commit `.env`.
-- Product files are delivered using Discord's attachment URL; keep files hosted in a stable location if you need long-term delivery guarantees.
-- Configure the bot's role hierarchy and channel permissions carefully.
-- Test with a private server and low-value test Gamepass before selling access to customers.
+The product's Gamepass price must match the listed price. Roblox ownership may take a short time to update after purchase. Roblox API rate limits and outages can temporarily prevent claims.
+
+## File delivery notes
+Discord attachment URLs may expire or become inaccessible. For production sales, store delivery files in durable private object storage (for example, S3-compatible storage) and save stable object keys/URLs in MongoDB. This version retains the existing Discord attachment URL delivery approach; re-upload files if old links stop working.
+
+## Security and production checklist
+- Keep .env out of Git; never share bot tokens or database credentials.
+- Use a private test server and a low-value test Gamepass first.
+- Use a separate Gamepass per product.
+- Restrict Manage Server commands to trusted staff.
+- Back up MongoDB regularly.
+- Set up persistent file storage before relying on long-term automated file delivery.
+- Do not promise automatic refunds: Roblox Gamepass purchases and reversals are controlled by Roblox.
 
 ## Railway
-Create a Railway service from this repository, set the environment variables, and deploy. Set the start command to `npm start`. Run `npm run deploy` once after adding or changing slash commands.
+Deploy this repository as a Railway Node.js service, add DISCORD_TOKEN, DISCORD_CLIENT_ID, MONGODB_URI and optional BRAND_NAME environment variables, and use npm start as the start command. Run npm run deploy whenever slash commands change.
