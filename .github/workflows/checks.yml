@@ -20,11 +20,8 @@ jobs:
       - name: Install dependencies
         run: npm install --ignore-scripts
       - name: Check JavaScript syntax
-        run: |
-          node --check src/index.js
-          node --check src/roblox.js
-          node --check src/models.js
-          node --check src/commands.js
-          node --check src/deploy-commands.js
+        run: npm run check
+      - name: Check deployment script syntax
+        run: node --check src/deploy-commands.js
       - name: Validate slash command definitions
-        run: node -e "const commands=require('./src/commands'); if(commands.length !== 6) process.exit(1); for (const c of commands) { if (!c.name || !c.description) process.exit(1); } console.log('Validated ' + commands.length + ' slash commands.');"
+        run: node -e "const commands=require('./src/commands'); if(commands.length < 10) process.exit(1); for (const c of commands) { if (!c.name || !c.description) process.exit(1); } console.log('Validated ' + commands.length + ' slash commands.');"
