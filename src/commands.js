@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 
 const commands = [
   new SlashCommandBuilder().setName('setup').setDescription('Configure Crystal Hub')
@@ -17,6 +17,7 @@ const commands = [
     .addStringOption(o => o.setName('text').setDescription('Text to deliver (for text products)').setRequired(false))
     .addStringOption(o => o.setName('link_url').setDescription('Optional HTTPS link for an extra button').setRequired(false))
     .addStringOption(o => o.setName('link_label').setDescription('Text on the extra link button').setRequired(false))
+    .addChannelOption(o => o.setName('forum_channel').setDescription('Optional forum to publish this product in').addChannelTypes(ChannelType.GuildForum).setRequired(false))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName('products').setDescription('Browse available products'),
   new SlashCommandBuilder().setName('purchase').setDescription('Start a product purchase')
