@@ -49,6 +49,11 @@ function cleanProduct(p){return {id:String(p._id),name:p.name,description:p.desc
  active:!!p.active,featured:!!p.featured,stock:p.stock??-1,salesCount:p.salesCount||0,createdAt:p.createdAt,updatedAt:p.updatedAt};}
 function validHttps(value){if(!value)return true;try{return new URL(value).protocol==='https:';}catch{return false;}}
 async function audit(req,action,targetId,details){await Audit.create({guildId:GUILD_ID,actorId:req.session.user.id,action,targetId:String(targetId||''),details:String(details||'').slice(0,500)}).catch(e=>console.error('Audit log:',e));}
+async function getRobloxGamepass(id){
+ const response=await fetch('https://apis.roblox.com/game-passes/v1/game-passes/'+encodeURIComponent(id)+'/',{headers:{'User-Agent':'CrystalHubDashboard/1.0'}});
+ if(!response.ok)throw new Error(response.status===404?'Roblox could not find that Gamepass.':response.status===429?'Roblox is rate-limiting requests. Try again shortly.':'Roblox Gamepass lookup failed. Try again shortly.');
+ const data=await response.json();return {name:data.name||'Roblox Gamepass',price:Number(data.price||0),isForSale:Boolean(data.isForSale)};
+}
 function rangeStart(range){const days=({7:7,30:30,90:90,365:365})[range]||30;return new Date(Date.now()-days*86400000);}
 
 app.get('/auth/login',(req,res)=>{const state=crypto.randomBytes(24).toString('hex');req.session.oauthState=state;
@@ -115,6 +120,8 @@ app.post('/api/products',admin,async(req,res)=>{
  if(type!=='text'&&!validHttps(b.attachmentUrl))return res.status(400).json({error:'File URL must use HTTPS.'});
  if(type!=='text'&&!b.attachmentUrl)return res.status(400).json({error:'Add a hosted HTTPS file URL for ZIP/image delivery.'});
  if(!validHttps(b.imageUrl)||!validHttps(b.linkUrl))return res.status(400).json({error:'Image and extra links must use HTTPS.'});
+ try{const pass=await getRobloxGamepass(gamepassId);if(!pass.isForSale)return res.status(400).json({error:'That Roblox Gamepass is not currently for sale.'});if(pass.price!==priceRobux)return res.status(400).json({error:'Gamepass price is '+pass.price+' Robux on Roblox. Match that price before saving.'});}
+ catch(error){return res.status(502).json({error:error.message});}
  const product=await Product.create({guildId:GUILD_ID,name,description,category:String(b.category||'General').slice(0,60),type,gamepassId,priceRobux,
  deliveryText:String(b.deliveryText||'').slice(0,4000),attachmentUrl:String(b.attachmentUrl||''),attachmentName:String(b.attachmentName||''),
  imageUrl:String(b.imageUrl||(type==='image'?b.attachmentUrl:'')),linkUrl:String(b.linkUrl||''),linkLabel:String(b.linkLabel||'More Info').slice(0,80),
@@ -131,6 +138,13 @@ app.patch('/api/products/:id',admin,async(req,res)=>{
  if(update.attachmentUrl!==undefined&&!validHttps(update.attachmentUrl))return res.status(400).json({error:'File URL must use HTTPS.'});
  if(update.imageUrl!==undefined&&!validHttps(update.imageUrl))return res.status(400).json({error:'Image URL must use HTTPS.'});
  if(update.linkUrl!==undefined&&!validHttps(update.linkUrl))return res.status(400).json({error:'Extra link must use HTTPS.'});
+ if(update.gamepassId!==undefined||update.priceRobux!==undefined){
+  const current=await Product.findOne({_id:req.params.id,guildId:GUILD_ID}).lean();
+  if(!current)return res.status(404).json({error:'Product not found.'});
+  const passId=String(update.gamepassId??current.gamepassId),price=Number(update.priceRobux??current.priceRobux);
+  try{const pass=await getRobloxGamepass(passId);if(!pass.isForSale)return res.status(400).json({error:'That Roblox Gamepass is not currently for sale.'});if(pass.price!==price)return res.status(400).json({error:'Gamepass price is '+pass.price+' Robux on Roblox. Match that price before saving.'});}
+  catch(error){return res.status(502).json({error:error.message});}
+ }
  update.updatedBy=req.session.user.id;
  const product=await Product.findOneAndUpdate({_id:req.params.id,guildId:GUILD_ID},{$set:update},{new:true,runValidators:true}).lean();
  if(!product)return res.status(404).json({error:'Product not found.'});
