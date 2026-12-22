@@ -46,10 +46,6 @@ const commands = [
   new SlashCommandBuilder().setName('redeliver').setDescription('Re-send a completed order to its customer')
     .addStringOption(o => o.setName('order_id').setDescription('Purchase/order ID').setRequired(true))
     .setDefaultMemberPermissions(admin),
-  new SlashCommandBuilder().setName('discount-create').setDescription('Create a percentage discount code')
-    .addStringOption(o => o.setName('code').setDescription('Discount code').setMaxLength(24).setRequired(true))
-    .addIntegerOption(o => o.setName('percent').setDescription('Discount percentage (1–90)').setMinValue(1).setMaxValue(90).setRequired(true))
-    .addIntegerOption(o => o.setName('max_uses').setDescription('Maximum uses; 0 means unlimited').setMinValue(0).setRequired(false))
-    .setDefaultMemberPermissions(admin)
+
 ];
 module.exports = commands.map(c => c.toJSON());
