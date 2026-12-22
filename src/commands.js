@@ -33,7 +33,7 @@ const commands = [
     .setDefaultMemberPermissions(admin),
   new SlashCommandBuilder().setName('purchase').setDescription('Start a product purchase')
     .addStringOption(o => o.setName('product_id').setDescription('Product ID').setRequired(true))
-    .addStringOption(o => o.setName('discount').setDescription('Optional discount code').setRequired(false)),
+,
   new SlashCommandBuilder().setName('claim').setDescription('Verify Gamepass ownership and receive your order')
     .addStringOption(o => o.setName('product_id').setDescription('Product ID from /purchase').setRequired(true))
     .addStringOption(o => o.setName('roblox_username').setDescription('Roblox username that owns the Gamepass').setRequired(true)),
