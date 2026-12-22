@@ -1,10 +1,16 @@
 {
   "name": "crystal-hub",
-  "version": "1.0.0",
-  "description": "Discord-only digital marketplace with Roblox Gamepass payments and Dock verification.",
+  "version": "2.0.0",
+  "description": "Advanced Discord-only Roblox Gamepass marketplace with verified ownership checks and digital delivery.",
   "main": "src/index.js",
-  "scripts": { "start": "node src/index.js", "deploy": "node src/deploy-commands.js", "check": "node --check src/index.js" },
-  "engines": { "node": ">=20.11.0" },
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy-commands.js",
+    "check": "node --check src/index.js && node --check src/commands.js && node --check src/models.js && node --check src/roblox.js"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  },
   "dependencies": {
     "discord.js": "^14.19.3",
     "dotenv": "^16.4.7",
