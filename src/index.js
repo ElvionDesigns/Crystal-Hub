@@ -239,6 +239,7 @@ client.on('interactionCreate', async interaction => {
       }, { new: true });
       if (!locked) throw new Error('This order is already being processed. Please wait.');
       await interaction.deferReply(ephemeral);
+      let stockReserved = false;
       try {
         const robloxUser = await getUserByName(username);
         const owns = await ownsGamepass(robloxUser.id, product.gamepassId);
@@ -246,13 +247,21 @@ client.on('interactionCreate', async interaction => {
         locked.robloxUserId = String(robloxUser.id);
         locked.robloxUsername = robloxUser.name || username;
         await locked.save();
+        if (product.stock >= 0) {
+          const reserved = await Product.findOneAndUpdate(
+            { _id: product.id, guildId: interaction.guildId, active: true, stock: { $gt: 0 } },
+            { $inc: { stock: -1 } }, { new: true }
+          );
+          if (!reserved) throw new Error('This product has just sold out. Contact the store staff.');
+          stockReserved = true;
+        }
         await deliver(interaction.user, product, config);
         locked.status = 'completed';
         locked.deliveredAt = new Date();
         locked.failureReason = '';
         await locked.save();
-        await Product.updateOne({ _id: product.id }, { $inc: { salesCount: 1, ...(product.stock >= 0 ? { stock: -1 } : {}) } });
-        await interaction.editReply({ content: 'Ownership verified and delivery sent to your DMs. Thank you for your purchase!' });
+        await Product.updateOne({ _id: product.id }, { $inc: { salesCount: 1 } });
+        await interaction.editReply({ content: 'Ownership verified and delivery sent to your DMs. Thank you for your purchase!' }).catch(console.error);
         await logEvent(config, new EmbedBuilder().setTitle('Order completed').setColor(0x57F287).addFields(
           { name: 'Order', value: locked.id, inline: true },
           { name: 'Customer', value: `<@${interaction.user.id}>`, inline: true },
@@ -261,6 +270,7 @@ client.on('interactionCreate', async interaction => {
           { name: 'Price', value: `${locked.priceRobux} Robux`, inline: true }
         ));
       } catch (error) {
+        if (stockReserved) await Product.updateOne({ _id: product.id }, { $inc: { stock: 1 } }).catch(console.error);
         locked.status = 'pending';
         locked.failureReason = String(error.message || 'Verification or delivery failed').slice(0, 300);
         await locked.save().catch(console.error);
