@@ -15,7 +15,7 @@ Vault-inspired control panel for the Crystal Hub Discord marketplace bot. It run
 - `MONGODB_URI`: use the same MongoDB connection string as the Crystal Hub bot.
 - `DISCORD_CLIENT_ID`: your Discord application client ID.
 - `DISCORD_CLIENT_SECRET`: Discord OAuth2 client secret.
-- `DISCORD_BOT_TOKEN`: same bot token as the Crystal Hub bot (required only for the Publish to Discord button).
+- `DISCORD_TOKEN`: reuse the existing Crystal Hub bot token (required only for the Publish to Discord button). The dashboard also accepts `DISCORD_BOT_TOKEN` if you prefer a separate variable name.
 - `DISCORD_REDIRECT_URI`: `https://YOUR-DOMAIN/auth/callback`.
 - `DASHBOARD_GUILD_ID`: Discord server ID to manage.
 - `SESSION_SECRET`: long random secret (32+ characters).
