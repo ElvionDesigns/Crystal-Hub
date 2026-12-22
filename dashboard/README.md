@@ -15,6 +15,7 @@ Vault-inspired control panel for the Crystal Hub Discord marketplace bot. It run
 - `MONGODB_URI`: use the same MongoDB connection string as the Crystal Hub bot.
 - `DISCORD_CLIENT_ID`: your Discord application client ID.
 - `DISCORD_CLIENT_SECRET`: Discord OAuth2 client secret.
+- `DISCORD_BOT_TOKEN`: same bot token as the Crystal Hub bot (required for publishing product embeds to Discord).
 - `DISCORD_REDIRECT_URI`: `https://YOUR-DOMAIN/auth/callback`.
 - `DASHBOARD_GUILD_ID`: Discord server ID to manage.
 - `SESSION_SECRET`: long random secret (32+ characters).
@@ -33,6 +34,7 @@ The dashboard requests identify and guilds scopes. The signed-in user must have 
 - Overview with all-time and selectable-period KPIs, revenue chart, order statuses, top products and recent orders.
 - Analytics for 7, 30, 90 or 365 days, product performance and repeat customers.
 - Product creation, editing, featuring, activation, hiding and removal.
+- Publish active product listings directly into the configured Discord store channel.
 - ZIP/image file uploads (24 MB max) stored on the dashboard Railway Volume.
 - Order history and status filters.
 - Customer purchase totals and Roblox usernames.
