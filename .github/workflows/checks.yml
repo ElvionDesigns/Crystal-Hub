@@ -21,6 +21,8 @@ jobs:
         run: npm install --ignore-scripts
       - name: Check JavaScript syntax
         run: npm run check
+      - name: Check dashboard JavaScript syntax
+        run: node --check dashboard/server.js && node --check dashboard/public/app.js
       - name: Check deployment script syntax
         run: node --check src/deploy-commands.js
       - name: Validate slash command definitions
