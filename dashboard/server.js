@@ -138,6 +138,9 @@ app.patch('/api/products/:id',admin,async(req,res)=>{
  if(update.attachmentUrl!==undefined&&!validHttps(update.attachmentUrl))return res.status(400).json({error:'File URL must use HTTPS.'});
  if(update.imageUrl!==undefined&&!validHttps(update.imageUrl))return res.status(400).json({error:'Image URL must use HTTPS.'});
  if(update.linkUrl!==undefined&&!validHttps(update.linkUrl))return res.status(400).json({error:'Extra link must use HTTPS.'});
+ if(update.stock!==undefined&&(!Number.isInteger(Number(update.stock))||Number(update.stock)<-1))return res.status(400).json({error:'Stock must be a whole number of zero or higher, or -1 for unlimited.'});
+ if(update.active!==undefined&&typeof update.active!=='boolean')return res.status(400).json({error:'Active must be true or false.'});
+ if(update.featured!==undefined&&typeof update.featured!=='boolean')return res.status(400).json({error:'Featured must be true or false.'});
  if(update.gamepassId!==undefined||update.priceRobux!==undefined){
   const current=await Product.findOne({_id:req.params.id,guildId:GUILD_ID}).lean();
   if(!current)return res.status(404).json({error:'Product not found.'});
