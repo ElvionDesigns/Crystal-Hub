@@ -141,6 +141,31 @@ app.delete('/api/products/:id',admin,async(req,res)=>{
  if(!product)return res.status(404).json({error:'Product not found.'});
  await audit(req,'product.archived',product._id,product.name);res.json({ok:true,message:'Product removed from the live catalogue. Past orders are preserved.'});
 });
+app.post('/api/storefront/publish',admin,async(req,res)=>{
+ if(!process.env.DISCORD_BOT_TOKEN)return res.status(503).json({error:'Add DISCORD_BOT_TOKEN to the dashboard Railway service to enable publishing.'});
+ const config=await Guild.findOne({guildId:GUILD_ID}).lean();
+ if(!config?.storeChannelId)return res.status(400).json({error:'Set a Store channel ID in Settings → Discord setup first.'});
+ const products=await Product.find({guildId:GUILD_ID,active:true}).sort({featured:-1,createdAt:-1}).limit(20).lean();
+ if(!products.length)return res.status(400).json({error:'There are no active products to publish.'});
+ const headers={Authorization:'Bot '+process.env.DISCORD_BOT_TOKEN,'Content-Type':'application/json'};
+ const color=parseInt(String(config.accentColor||'#5865F2').replace('#',''),16)||0x5865F2;
+ const send=async payload=>{const response=await fetch(API+'/channels/'+config.storeChannelId+'/messages',{method:'POST',headers,body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||'Discord could not publish to the store channel.');return data;};
+ try{
+  await send({embeds:[{title:config.storeTitle||'Crystal Hub Store',description:config.storeDescription||'Browse our digital products.',color}]});
+  for(const p of products){
+   const row=[{type:1,components:[{type:2,style:5,label:'Buy on Roblox',url:'https://www.roblox.com/game-pass/'+encodeURIComponent(p.gamepassId)}]}];
+   if(p.linkUrl)row[0].components.push({type:2,style:5,label:String(p.linkLabel||'More Info').slice(0,80),url:p.linkUrl});
+   const embed={title:p.name,description:String(p.description||'Digital product').slice(0,4096),color,
+    fields:[{name:'Price',value:'**'+Number(p.priceRobux||0).toLocaleString()+' Robux**',inline:true},{name:'Category',value:String(p.category||'General').slice(0,1024),inline:true},{name:'Delivery',value:String(p.type||'').toUpperCase(),inline:true}]};
+   if(p.imageUrl)embed.image={url:p.imageUrl};
+   if(p.stock>=0)embed.fields.push({name:'Stock',value:String(p.stock),inline:true});
+   if(p.featured)embed.footer={text:'★ Featured product'};
+   await send({embeds:[embed],components:row});
+  }
+ }catch(error){return res.status(502).json({error:error.message});}
+ await audit(req,'storefront.published',config.storeChannelId,products.length+' active products published');
+ res.json({ok:true,count:products.length,channelId:config.storeChannelId});
+});
 app.get('/api/orders',admin,async(req,res)=>{
  const page=Math.max(1,Math.min(1000,Number(req.query.page)||1));const filter={guildId:GUILD_ID};
  if(['pending','verifying','completed','failed'].includes(req.query.status))filter.status=req.query.status;
